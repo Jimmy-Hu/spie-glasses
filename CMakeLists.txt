@@ -84,7 +84,11 @@ endmacro()
 # ------------------------------------------------------------------------------
 # Project Settings
 # ------------------------------------------------------------------------------
-project(spie-glass) 
+project(spie-glass)
+
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/export/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/export/lib")
