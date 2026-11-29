@@ -97,9 +97,11 @@ set(CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/
 
 set(CMAKE_C_STANDARD              90)
 set(CMAKE_C_STANDARD_REQUIRED     ON)
-set(CMAKE_CXX_STANDARD            14)
+set(CMAKE_CXX_STANDARD            17)
 set(CMAKE_CXX_STANDARD_REQUIRED   ON)
-set(CMAKE_CXX_FLAGS "-O2")
+if(NOT MSVC AND NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2")
+endif()
 
 # ------------------------------------------------------------------------------
 # Find Packages
