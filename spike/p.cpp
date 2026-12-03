@@ -1,4 +1,9 @@
+#include <boost/version.hpp>
+#if BOOST_VERSION >= 108800
+#include <boost/process/v1.hpp>
+#else
 #include <boost/process.hpp>
+#endif
 #include <vector>
 #include <boost/asio.hpp>
 #include <boost/system/error_code.hpp>
@@ -6,8 +11,12 @@
 #include <fmt/format.h>
 
 int main() {
+#if BOOST_VERSION >= 108800
+    namespace bp = boost::process::v1;
+#else
     namespace bp = boost::process;
-    boost::asio::io_service ios;
+#endif
+    boost::asio::io_context ios;
     std::vector<char> buf;
 
     bp::async_pipe ap(ios,stdin);
