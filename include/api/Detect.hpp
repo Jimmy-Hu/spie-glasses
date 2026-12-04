@@ -1,6 +1,8 @@
 #ifndef API_DETECT_HPP_INCLUDED
 #define API_DETECT_HPP_INCLUDED
+#ifndef DLIB_NO_GUI_SUPPORT
 #include <dlib/gui_widgets.h>
+#endif
 #include <dlib/clustering.h>
 #include <dlib/string.h>
 #include <dlib/dnn.h>
