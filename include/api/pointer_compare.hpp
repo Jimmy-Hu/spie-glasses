@@ -3,6 +3,10 @@
 //
 #ifndef API_POINTER_COMPARE_HPP_INCLUDED
 #define API_POINTER_COMPARE_HPP_INCLUDED
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <type_traits>
 namespace api {
   template<class T>
   struct pointer_compare {
