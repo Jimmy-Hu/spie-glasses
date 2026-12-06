@@ -51,12 +51,13 @@ int a1()
     ios.run();
     c.wait();
     int result = c.exit_code();
+    return result;
 }
 
 int a2()
 {
     fmt::print("{} called\n", __func__);
-    boost::asio::io_service ios;
+    boost::asio::io_context ios;
     std::vector<char> buf;
 
     bp::child c(bp::search_path("cmake"), "--help-command-list", bp::std_out > boost::asio::buffer(buf), ios);
@@ -64,12 +65,13 @@ int a2()
     ios.run();
     c.wait();
     int result = c.exit_code();
+    return result;
 }
 
 int a3()
 {
     fmt::print("{} called\n", __func__);
-    boost::asio::io_service ios;
+    boost::asio::io_context ios;
 
     std::future<std::string> data;
 
@@ -82,5 +84,6 @@ int a3()
 
     ios.run(); //this will actually block until the compiler is finished
     auto out = data.get();
-    fmt::print(out);
+    fmt::print("{}", out);
+    return 0;
 }
