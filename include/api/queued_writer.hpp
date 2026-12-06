@@ -32,14 +32,23 @@ namespace api {
             : m_writer(std::forward<WriterT>(writer))
             , m_wq()
             {}
-        boost::asio::io_service & get_io_service() {
-            return m_writer.get_io_service();
+        auto get_executor() {
+            return m_writer.get_executor();
         }
-        boost::asio::io_service const & get_io_service() const {
-            return m_writer.get_io_service();
+        boost::asio::io_context & get_io_context() {
+            return m_writer.get_io_context();
+        }
+        boost::asio::io_context const & get_io_context() const {
+            return m_writer.get_io_context();
+        }
+        boost::asio::io_context & get_io_service() {
+            return m_writer.get_io_context();
+        }
+        boost::asio::io_context const & get_io_service() const {
+            return m_writer.get_io_context();
         }
         void async_write(write_value_type const & v, write_handler_type h) {
-            boost::asio::post(m_writer.get_io_service().get_executor(), 
+            boost::asio::post(m_writer.get_executor(), 
                 [this, &v, hh = std::move(h)]() mutable {
                     bool is_write_stopped = m_wq.empty();
                     m_wq.push_back(write_pair_type(v,std::move(hh)));
@@ -54,7 +63,7 @@ namespace api {
             m_writer.async_write(wv, std::move(wh));
             m_wq.pop_front();
             if (!m_wq.empty())
-                boost::asio::post(m_writer.get_io_service().get_executor(), [this](){this->do_write();});
+                boost::asio::post(m_writer.get_executor(), [this](){this->do_write();});
         }
         writer_type m_writer;
         write_queue_type m_wq;
