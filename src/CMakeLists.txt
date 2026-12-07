@@ -2,15 +2,13 @@
 #
 # global:
 #
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
+
 find_package (
   Boost
-  COMPONENTS
-  system
-  # filesystem
-  # regex
-  # chrono
-  # thread
-  #context
+  REQUIRED
   )
 ###
 #
@@ -28,7 +26,7 @@ set_target_properties(
   RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/bin"
   C_STANDARD              90
   C_STANDARD_REQUIRED     ON
-  CXX_STANDARD            14
+  CXX_STANDARD            17
   CXX_STANDARD_REQUIRED   ON
   )
 target_include_directories (
