@@ -29,17 +29,13 @@ set_target_properties(
   CXX_STANDARD            17
   CXX_STANDARD_REQUIRED   ON
   )
-target_include_directories (
-  chat_server
-  PRIVATE
-  ${Boost_INCLUDE_DIRS}
-  )
-target_link_libraries (
-  chat_server
-  ${Boost_LIBRARIES}
-  )
+if(TARGET Boost::headers)
+  target_link_libraries(chat_server PRIVATE Boost::headers)
+else()
+  target_include_directories(chat_server PRIVATE ${Boost_INCLUDE_DIRS})
+endif()
 if(WIN32)
-  target_link_libraries(chat_server wsock32 ws2_32) # as boost.asio dependency
+  target_link_libraries(chat_server PRIVATE wsock32 ws2_32) # as boost.asio dependency
 endif()
 
 ###
@@ -58,18 +54,14 @@ set_target_properties(
   RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/bin"
   C_STANDARD              90
   C_STANDARD_REQUIRED     ON
-  CXX_STANDARD            14
+  CXX_STANDARD            17
   CXX_STANDARD_REQUIRED   ON
   )
-target_include_directories (
-  chat_client
-  PRIVATE
-  ${Boost_INCLUDE_DIRS}
-  )
-target_link_libraries (
-  chat_client
-  ${Boost_LIBRARIES}
-  )
+if(TARGET Boost::headers)
+  target_link_libraries(chat_client PRIVATE Boost::headers)
+else()
+  target_include_directories(chat_client PRIVATE ${Boost_INCLUDE_DIRS})
+endif()
 if(WIN32)
-  target_link_libraries(chat_client wsock32 ws2_32) # as boost.asio dependency
+  target_link_libraries(chat_client PRIVATE wsock32 ws2_32) # as boost.asio dependency
 endif()
