@@ -21,7 +21,7 @@
 // external api
 #include <msgpack.hpp>
 #include <boost/asio.hpp>
-#include <json.hpp>
+#include <nlohmann/json.hpp>
 // standard api
 #include <cstdlib>
 #include <deque>
@@ -40,12 +40,11 @@ class session
 {
 public:
     using command_type = msgpack::object_handle;
-    session(boost::asio::ip::tcp::socket socket, session_manager & mgr, api::Detect & d)
+    session(boost::asio::ip::tcp::socket socket, session_manager & mgr)
         : m_stop(true)
         , m_socket(std::move(socket))
         , m_sessions(mgr)
         , m_msgio(m_socket)
-        , m_d(d)
         {}
 
     void start() {
@@ -130,7 +129,6 @@ private:
     boost::asio::ip::tcp::socket m_socket;
     session_manager & m_sessions;
     api::message_io_object m_msgio;
-    api::Detect & m_d;
 };
 
 #endif // API_SRC_SIMPLE_SERVER_SESSION_HPP_INCLUDED
