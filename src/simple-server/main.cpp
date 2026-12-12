@@ -7,7 +7,7 @@
 #include <boost/asio.hpp>
 #include <boost/system/error_code.hpp>
 #include <msgpack.hpp>
-#include <json.hpp>
+#include <nlohmann/json.hpp>
 // standard api
 #include <cstdlib>
 #include <deque>
@@ -31,10 +31,10 @@ int main(int argc, char* argv[])
             return 1;
         }
 
-        boost::asio::io_service io_service;
+        boost::asio::io_context io_context;
         boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::tcp::v4(), std::atoi(argv[1]));
-        server s(io_service,endpoint);
-        std::thread t([&]() { io_service.run();});
+        server s(io_context,endpoint);
+        std::thread t([&]() { io_context.run();});
         image_sink().open();
         std::string str;
         api::command_parser cp;
