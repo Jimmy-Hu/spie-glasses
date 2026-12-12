@@ -30,12 +30,12 @@
 class server
 {
 public:
-    server(boost::asio::io_service& io_service,
+    server(boost::asio::io_context& io_context,
            const boost::asio::ip::tcp::endpoint& endpoint,
            api::Detect & d
         )
-        : m_acceptor(io_service, endpoint)
-        , m_socket(io_service)
+        : m_acceptor(io_context, endpoint)
+        , m_socket(io_context)
         , m_d(d)
         {
             do_accept();
