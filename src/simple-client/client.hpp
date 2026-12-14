@@ -16,7 +16,7 @@
 #include <boost/asio.hpp>
 #include <boost/system/error_code.hpp>
 #include <msgpack.hpp>
-#include <json.hpp>
+#include <nlohmann/json.hpp>
 // standard api
 #include <cstdlib>
 #include <deque>
@@ -36,11 +36,10 @@ class client
 {
 public:
     using command_type = std::vector<std::string>;
-    client(boost::asio::io_service& io_service,
+    client(boost::asio::io_context& io_context,
                 tcp::resolver::results_type endpoint_iterator)
-        : m_ios(io_service),
-          // m_work(nullptr),
-          m_socket(io_service),
+        : m_ios(io_context),
+          m_socket(io_context),
           m_msgio(m_socket),
           m_cap()
     {
