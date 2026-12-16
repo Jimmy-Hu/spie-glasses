@@ -39,10 +39,10 @@ int main(int argc, char* argv[])												//	main主程式
             return 0;
         }
         std::cerr << "[info] loading database done" << std::endl;
-        boost::asio::io_service io_service;
+        boost::asio::io_context io_context;
         boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::tcp::v4(), std::atoi(argv[1]));
-        server s(io_service,endpoint,d);
-        std::thread t([&]() { io_service.run();});
+        server s(io_context,endpoint,d);
+        std::thread t([&]() { io_context.run();});
         image_sink().open();
         std::string str;
         api::command_parser cp;
