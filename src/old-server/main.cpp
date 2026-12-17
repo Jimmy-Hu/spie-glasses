@@ -11,7 +11,7 @@
 #include <api/parser.hpp>
 #include <thread>
 #include <algorithm>
-#include <json.hpp>
+#include <nlohmann/json.hpp>
 
 
 using json = nlohmann::json ;
@@ -19,7 +19,7 @@ using json = nlohmann::json ;
 struct image_shower
 {
 
-    boost::asio::io_service m_ios;
+    boost::asio::io_context m_ios;
     std::thread m_thread;
     bool m_is_running; // 
     image_shower()
