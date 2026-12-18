@@ -33,13 +33,14 @@ struct image_shower
     }
     void show(std::string const & s, cv::Mat m)
         {
-            m_ios.post(
+            boost::asio::post(
+                m_ios.get_executor(),
                 [this,s,m]() {
                     cv::imshow(s,m);
                 });
         }
     void close() {
-        m_ios.post([this](){m_is_running = false;});
+        boost::asio::post(m_ios.get_executor(), [this](){m_is_running = false;});
         m_thread.join();
     }
     void do_run() {
@@ -158,7 +159,7 @@ public:
         // do_read();
     }
     void close() {
-        m_socket.get_executor().context().post([this](){ m_socket.close();});
+        boost::asio::post(m_socket.get_executor(), [this](){ m_socket.close();});
     }
     void write(std::vector<std::string> const & v) {
         auto sp = this->shared_from_this();
@@ -179,7 +180,7 @@ public:
         using namespace std::placeholders;
         auto sp = this->shared_from_this();
         if (!sp) return;
-        m_socket.get_executor().context().post([sp](){
+        boost::asio::post(m_socket.get_executor(), [sp](){
                 sp->m_stop = false;
                 sp->m_req.request("get_image", std::make_tuple(), [sp](auto&&...args) {sp->on_image_arrived(std::forward<decltype(args)>(args)...);});
             });
@@ -188,7 +189,7 @@ public:
         using namespace std::placeholders;
         auto sp = this->shared_from_this();
         if (!sp) return;
-        m_socket.get_executor().context().post([sp](){
+        boost::asio::post(m_socket.get_executor(), [sp](){
                 sp->m_stop = true;
             });
     }
@@ -224,7 +225,8 @@ private:
         // m_dis.async_dispatch();
     // }
     void do_exit() {
-        m_socket.get_executor().context().post(
+        boost::asio::post(
+            m_socket.get_executor(),
             [this]() mutable
             {
                 auto sp = this->shared_from_this();
@@ -250,22 +252,24 @@ private:
 class chat_server
 {
 public:
-    chat_server(boost::asio::io_service& io_service,
+    chat_server(boost::asio::io_context& io_context,
                 const boost::asio::ip::tcp::endpoint& endpoint)
-        : m_acceptor(io_service, endpoint),
-          m_socket(io_service)
+        : m_acceptor(io_context, endpoint),
+          m_socket(io_context)
         {
             do_accept();
         }
     void get_focus_session() {
-        m_acceptor.get_executor().context().post(
+        boost::asio::post(
+            m_acceptor.get_executor(),
             [this](){
                 auto sp = this->m_wp.lock();
                 std::cerr << "[info] #" << sp << std::endl;
             });
     }
     void set_focus_session(std::uintptr_t p) {
-        m_acceptor.get_executor().context().post(
+        boost::asio::post(
+            m_acceptor.get_executor(),
             [this,p](){
                 if (p == 0) {
                     session_ptr sp;
@@ -294,7 +298,8 @@ public:
             });
     }
     void list_sessions() {
-        m_acceptor.get_executor().context().post(
+        boost::asio::post(
+            m_acceptor.get_executor(),
             [this](){
                 for (auto & session : m_sessions) {
                     std::cerr << "[info] #" << session << "\n";
@@ -356,7 +361,8 @@ public:
     }
 
     void close() {
-        m_acceptor.get_executor().context().post(
+        boost::asio::post(
+            m_acceptor.get_executor(),
             [this](){
                 for (auto session : m_sessions) {
                     session->close();
@@ -397,16 +403,16 @@ int main(int argc, char* argv[])
             return 1;
         }
 
-        boost::asio::io_service io_service;
+        boost::asio::io_context io_context;
 
         // std::list<chat_server> servers;
         // for (int i = 1; i < argc; ++i)
         // {
-        // servers.emplace_back(io_service, endpoint);
+        // servers.emplace_back(io_context, endpoint);
         // }
         boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::tcp::v4(), std::atoi(argv[1]));
-        chat_server s(io_service,endpoint);
-        std::thread t([&]() { io_service.run();});
+        chat_server s(io_context,endpoint);
+        std::thread t([&]() { io_context.run();});
         shower().open();
         std::string str;
         api::command_parser cp;
