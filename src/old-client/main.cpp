@@ -17,11 +17,11 @@ class chat_client
 {
 public:
     using command_type = std::vector<std::string>;
-    chat_client(boost::asio::io_service& io_service,
+    chat_client(boost::asio::io_context& io_context,
                 tcp::resolver::results_type endpoint_iterator)
-        : m_ios(io_service),
-          m_work(io_service),
-          m_socket(io_service),
+        : m_ios(io_context),
+          m_work(boost::asio::make_work_guard(io_context)),
+          m_socket(io_context),
           m_qw(m_socket),
           m_qr(m_socket),
           m_req(m_qw),
