@@ -49,7 +49,7 @@ public:
 
 
     void close() {
-        m_ios.post([this]() { m_socket.close(); });
+        boost::asio::post(m_ios.get_executor(), [this]() { m_socket.close(); });
     }
     void write(std::vector<std::string> const & v) {
         if (v.size() < 2) return;
@@ -82,7 +82,7 @@ private:
         {
             boost::asio::async_connect(
                 m_socket, endpoint_iterator,
-                [this](boost::system::error_code const & ec, tcp::resolver::results_type)
+                [this](boost::system::error_code const & ec, boost::asio::ip::tcp::endpoint)
                 {
                     auto h = [](boost::system::error_code const & ec, msgpack::object_handle oh){
                         if (!ec) std::cerr << "[info][response] object=" << oh.get() << std::endl;
