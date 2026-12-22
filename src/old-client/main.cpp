@@ -102,8 +102,8 @@ private:
         m_socket.close();
     }
 private:
-    boost::asio::io_service& m_ios;
-    boost::asio::io_service::work m_work;
+    boost::asio::io_context& m_ios;
+    boost::asio::executor_work_guard<boost::asio::io_context::executor_type> m_work;
     tcp::socket m_socket;
     api::tcp_socket_queued_sbuffer_writer m_qw;
     api::tcp_socket_queued_msgpack_handle_reader m_qr;
@@ -124,15 +124,15 @@ int main(int argc, char* argv[])
             return 1;
         }
 
-        boost::asio::io_service io_service;
+        boost::asio::io_context io_context;
 
-        tcp::resolver resolver(io_service);
+        tcp::resolver resolver(io_context);
         auto endpoint_iterator = resolver.resolve(argv[1], argv[2]);
-        chat_client c(io_service, endpoint_iterator);
+        chat_client c(io_context, endpoint_iterator);
 
         std::thread t(
-            [&io_service](){
-                io_service.run();
+            [&io_context](){
+                io_context.run();
                 std::cerr << "[thread] ending" << std::endl;
             });
         std::string s;
