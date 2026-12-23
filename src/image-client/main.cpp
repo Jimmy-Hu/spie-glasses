@@ -15,15 +15,15 @@ int main(int argc, char* argv[])
             std::cerr << "[info] camera not found." << std::endl;
             return 0;
         }
-        boost::asio::io_service io_service;
+        boost::asio::io_context io_context;
 
-        tcp::resolver resolver(io_service);
+        tcp::resolver resolver(io_context);
         auto endpoint_iterator = resolver.resolve(argv[1], argv[2]);
-        client c(io_service, endpoint_iterator,cap);
+        client c(io_context, endpoint_iterator,cap);
 
         std::thread t(
-            [&io_service](){
-                io_service.run();
+            [&io_context](){
+                io_context.run();
                 std::cerr << "[thread] ending" << std::endl;
             });
         std::string s;
