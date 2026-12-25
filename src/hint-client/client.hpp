@@ -40,13 +40,13 @@ class client
 {
 public:
     using command_type = std::vector<std::string>;
-    client(boost::asio::io_service& io_service,
+    client(boost::asio::io_context& io_context,
            tcp::resolver::results_type endpoint_iterator)
-        : m_ios(io_service)
-        , m_socket(io_service)
+        : m_ios(io_context)
+        , m_socket(io_context)
         , m_msgio(m_socket)
         , m_start(false)
-        , m_timer(io_service)
+        , m_timer(io_context)
         {
             do_connect(endpoint_iterator);
             m_msgio.set_error_handler([this](auto const & ec){this->do_exit();});
@@ -160,8 +160,7 @@ public:
             m_socket.close();
         }
     private:
-        boost::asio::io_service& m_ios;
-        // std::uniboost::asio::io_service::work m_work;
+        boost::asio::io_context& m_ios;
         tcp::socket m_socket;
         api::message_io_object m_msgio;
         bool m_start;
