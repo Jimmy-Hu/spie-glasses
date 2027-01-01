@@ -37,12 +37,12 @@ class client
 {
 public:
     using command_type = std::vector<std::string>;
-    client(boost::asio::io_service& io_service,
+    client(boost::asio::io_context& io_context,
                 tcp::resolver::results_type endpoint_iterator)
-        : m_ios(io_service)
-        , m_socket(io_service)
+        : m_ios(io_context)
+        , m_socket(io_context)
         , m_w(m_socket)
-        , m_work(io_service)
+        , m_work(boost::asio::make_work_guard(io_context))
         , m_msgio(m_socket)
     {
         do_connect(endpoint_iterator);
