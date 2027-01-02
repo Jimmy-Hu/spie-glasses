@@ -50,7 +50,7 @@ public:
     }
 
     void close() {
-       m_ios.post([this]() {m_socket.close();});
+       boost::asio::post(m_ios.get_executor(), [this]() {m_socket.close();});
     }
 private:
     void on_connected() {
@@ -84,8 +84,8 @@ private:
         m_socket.close();
     }
 private:
-    boost::asio::io_service& m_ios;
-    boost::asio::io_service::work m_work;
+    boost::asio::io_context& m_ios;
+    boost::asio::executor_work_guard<boost::asio::io_context::executor_type> m_work;
     tcp::socket m_socket;
     api::msgpack_writer m_w;
     api::message_io_object m_msgio;
